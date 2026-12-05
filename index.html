@@ -2,21 +2,56 @@
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free Video Downloader - YouTube, TikTok, Instagram, Facebook</title>
-<style>body{font-family:sans-serif;max-width:640px;
-margin:40px auto;padding:16px;text-align:center}
-input{width:90%;padding:12px;font-size:16px}
-button{padding:12px 28px;font-size:16px;margin-top:12px}
-a.d{display:block;margin:8px auto;padding:10px;
-background:#0f3460;color:#fff;text-decoration:none;
-max-width:420px}</style></head>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;min-height:100vh;
+background:linear-gradient(160deg,#1a1a40,#4b1d7f 55%,#0f3460);
+display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:#fff;border-radius:20px;max-width:560px;width:100%;
+padding:28px 22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+h1{margin:0 0 6px;font-size:28px;
+background:linear-gradient(90deg,#7b2ff7,#e83e8c);
+-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{color:#555;margin:0 0 16px;font-size:15px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.chips button{border:1px solid #ddd;background:#f4f4f8;color:#333;
+border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer}
+.chips button.on{background:#7b2ff7;color:#fff;border-color:#7b2ff7}
+input{width:100%;padding:14px;font-size:16px;border:2px solid #ddd;
+border-radius:12px;outline:none}
+input:focus{border-color:#7b2ff7}
+button.go{width:100%;padding:14px;font-size:17px;margin-top:12px;border:0;
+border-radius:12px;color:#fff;cursor:pointer;
+background:linear-gradient(90deg,#7b2ff7,#e83e8c)}
+#out{margin-top:16px;text-align:left}
+#out h3{font-size:16px;margin:0 0 10px}
+a.d{display:block;margin:8px auto;padding:12px;text-align:center;
+background:#0f3460;color:#fff;text-decoration:none;border-radius:10px}
+.err{color:#b00020;background:#fdecea;padding:10px;border-radius:8px}
+.note{color:#888;font-size:12px;margin-top:18px}
+</style></head>
 <body>
-<h1>Free Video Downloader</h1>
-<p>YouTube, TikTok, Instagram ya Facebook ka link paste karo</p>
+<div class="card">
+<h1>🎬 Free Video Downloader</h1>
+<p class="sub">YouTube, TikTok, Instagram ya Facebook ka link paste karo</p>
+<div class="chips">
+<button onclick="pick(this,'YouTube')">▶️ YouTube</button>
+<button onclick="pick(this,'TikTok')">🎵 TikTok</button>
+<button onclick="pick(this,'Instagram')">📸 Instagram</button>
+<button onclick="pick(this,'Facebook')">📘 Facebook</button>
+</div>
 <input id="u" placeholder="Video link yahan paste karo">
-<br><button onclick="go()">Download</button>
+<br><button class="go" onclick="go()">⬇️ Download</button>
 <div id="out"></div>
+<p class="note">Sirf apne personal use ke liye. Video ka copyright uske owner ka hai.</p>
+</div>
 <script>
 const API = "https://downloader-backend-production-0c32241d.up.railway.app";
+function pick(b, name){
+  document.querySelectorAll('.chips button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById('u').placeholder = name + ' video link yahan paste karo';
+}
 async function go(){
   const out = document.getElementById("out");
   out.innerHTML = "Loading... 30-50 second lag sakte hain";
@@ -24,13 +59,13 @@ async function go(){
   try {
     const r = await fetch(API + "/info?url=" + encodeURIComponent(url));
     const d = await r.json();
-    if (d.error) { out.innerHTML = "Error: " + d.error; return; }
+    if (d.error) { out.innerHTML = '<div class="err">Error: ' + d.error + '</div>'; return; }
     let h = "<h3>" + d.title + "</h3>";
     d.formats.forEach(f => {
       h += '<a class="d" href="' + f.url
         + '">Download ' + f.label + ' (' + f.ext + ')</a>';
     });
     out.innerHTML = h;
-  } catch(e) { out.innerHTML = "Server jawab nahi de raha, dobara try karo"; }
+  } catch(e) { out.innerHTML = '<div class="err">Server jawab nahi de raha, dobara try karo</div>'; }
 }
 </script></body></html>

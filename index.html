@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Video Downloader - YouTube, TikTok, Instagram, Facebook</title>
+<style>body{font-family:sans-serif;max-width:640px;
+margin:40px auto;padding:16px;text-align:center}
+input{width:90%;padding:12px;font-size:16px}
+button{padding:12px 28px;font-size:16px;margin-top:12px}
+a.d{display:block;margin:8px auto;padding:10px;
+background:#0f3460;color:#fff;text-decoration:none;
+max-width:420px}</style></head>
+<body>
+<h1>Free Video Downloader</h1>
+<p>YouTube, TikTok, Instagram ya Facebook ka link paste karo</p>
+<input id="u" placeholder="Video link yahan paste karo">
+<br><button onclick="go()">Download</button>
+<div id="out"></div>
+<script>
+const API = "https://downloader-backend-production-0c32241d.up.railway.app";
+async function go(){
+  const out = document.getElementById("out");
+  out.innerHTML = "Loading... 30-50 second lag sakte hain";
+  const url = document.getElementById("u").value.trim();
+  try {
+    const r = await fetch(API + "/info?url=" + encodeURIComponent(url));
+    const d = await r.json();
+    if (d.error) { out.innerHTML = "Error: " + d.error; return; }
+    let h = "<h3>" + d.title + "</h3>";
+    d.formats.forEach(f => {
+      h += '<a class="d" href="' + f.url
+        + '">Download ' + f.label + ' (' + f.ext + ')</a>';
+    });
+    out.innerHTML = h;
+  } catch(e) { out.innerHTML = "Server jawab nahi de raha, dobara try karo"; }
+}
+</script></body></html>
